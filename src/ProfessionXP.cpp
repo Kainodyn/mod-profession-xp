@@ -46,11 +46,16 @@
 #endif
 
 // Bots craft and gather too; they earn nothing and are not even tracked.
+// Local patch (NamdalNode): random bots log in before their AI is attached, so
+// GET_PLAYERBOT_AI alone misses them in OnPlayerLogin; IsHeadless() catches them.
 #if defined(MOD_PLAYERBOTS)
 #include "Playerbots.h"
-static bool IsBot(Player* player) { return GET_PLAYERBOT_AI(player) != nullptr; }
+static bool IsBot(Player* player)
+{
+    return (player->GetSession() && player->GetSession()->IsHeadless()) || GET_PLAYERBOT_AI(player) != nullptr;
+}
 #else
-static bool IsBot(Player* /*player*/) { return false; }
+static bool IsBot(Player* player) { return player->GetSession() && player->GetSession()->IsHeadless(); }
 #endif
 
 namespace
